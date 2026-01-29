@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Analytics</title>
+    <link rel="stylesheet" href="analytics.css">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <span>ExpenseTracker</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="expenses.html" class="nav-link">
+                    <i class="fas fa-receipt"></i> Expenses
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <i class="fas fa-tags"></i> Categories
+                </a>
+                <a href="analytics.html" class="nav-link active">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" 
+                         alt="User" class="user-avatar" id="userAvatar">
+                    <div class="dropdown">
+                        <span id="userName">User</span>
+                        <a href="#" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-left">
+                    <h1><i class="fas fa-chart-bar"></i> Analytics</h1>
+                    <p class="subtitle">Deep insights into your spending patterns</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" id="exportReportBtn">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <button class="btn btn-outline" id="comparePeriodsBtn">
+                        <i class="fas fa-exchange-alt"></i> Compare Periods
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics Filters -->
+            <div class="analytics-filters">
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar"></i> Date Range</label>
+                        <div class="date-range-selector">
+                            <select id="analyticsPeriod">
+                                <option value="month">This Month</option>
+                                <option value="last_month">Last Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <div class="custom-range-input" id="analyticsCustomRange" style="display: none;">
+                                <input type="date" id="analyticsDateFrom">
+                                <span>to</span>
+                                <input type="date" id="analyticsDateTo">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> Filter By</label>
+                        <div class="filter-options">
+                            <select id="filterByCategory">
+                                <option value="">All Categories</option>
+                                <!-- Categories will be populated -->
+                            </select>
+                            <select id="filterByPayment">
+                                <option value="">All Payment Methods</option>
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="bank">Bank Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label><i class="fas fa-chart-line"></i> View</label>
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="overview">
+                                <i class="fas fa-chart-bar"></i> Overview
+                            </button>
+                            <button class="view-btn" data-view="trends">
+                                <i class="fas fa-chart-line"></i> Trends
+                            </button>
+                            <button class="view-btn" data-view="comparison">
+                                <i class="fas fa-balance-scale"></i> Comparison
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="key-metrics">
+                <div class="metric-card">
+                    <div class="metric-icon total-spent">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Total Spent</h3>
+                        <p class="metric-value" id="metricTotal">$0.00</p>
+                        <div class="metric-change" id="metricTotalChange">
+                            <span class="change up">+12.5%</span>
+                            <span>vs last period</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon avg-transaction">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Avg. Transaction</h3>
+                        <p class="metric-value" id="metricAvg">$0.00</p>
+                        <div class="metric-change">
+                            <span class="change down">-5.2%</span>
+                            <span>per transaction</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon transactions-count">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Transactions</h3>
+                        <p class="metric-value" id="metricTransactions">0</p>
+                        <div class="metric-change">
+                            <span class="change up">+8</span>
+                            <span>this period</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon top-category">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Top Category</h3>
+                        <p class="metric-value" id="metricTopCategory">-</p>
+                        <div class="metric-change">
+                            <span id="metricTopCategoryAmount">$0.00</span>
+                            <span>spent</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section - Overview View -->
+            <div class="charts-section active" id="overviewView">
+                <div class="chart-row">
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> Spending by Category</h3>
+                            <div class="chart-actions">
+                                <button class="btn-icon" data-chart="category" data-type="pie">
+                                    <i class="fas fa-chart-pie"></i>
+                                </button>
+                                <button class="btn-icon" data-chart="category" data-type="doughnut">
+                                    <i class="fas fa-donate"></i>
+                                </button>
+                                <button class="btn-icon" data-chart="category" data-type="bar">
+                                    <i class="fas fa-chart-bar"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryBreakdownChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-credit-card"></i> Payment Methods</h3>
+                            <div class="chart-actions">
+                                <button class="btn-icon active" data-chart="payment" data-type="pie">
+                                    <i class="fas fa-chart-pie"></i>
+                                </button>
+                                <button class="btn-icon" data-chart="payment" data-type="doughnut">
+                                    <i class="fas fa-donate"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="paymentMethodsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-calendar-alt"></i> Daily Spending</h3>
+                            <select id="dailySpendingPeriod">
+                                <option value="7">Last 7 Days</option>
+                                <option value="14">Last 14 Days</option>
+                                <option value="30" selected>Last 30 Days</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dailySpendingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-clock"></i> Time of Day</h3>
+                            <select id="timeOfDayPeriod">
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="timeOfDayChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-calendar-week"></i> Day of Week</h3>
+                            <select id="dayOfWeekPeriod">
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dayOfWeekChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section - Trends View -->
+            <div class="charts-section" id="trendsView">
+                <div class="chart-row">
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Monthly Trends</h3>
+                            <div class="trend-controls">
+                                <select id="trendMonths">
+                                    <option value="6">Last 6 Months</option>
+                                    <option value="12" selected>Last 12 Months</option>
+                                    <option value="24">Last 2 Years</option>
+                                </select>
+                                <select id="trendMetric">
+                                    <option value="total">Total Spending</option>
+                                    <option value="count">Transaction Count</option>
+                                    <option value="average">Average Transaction</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monthlyTrendsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-area"></i> Category Trends</h3>
+                            <select id="categoryTrendSelect">
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transportation</option>
+                                <option value="shopping">Shopping</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-arrow-up"></i> Growth Rate</h3>
+                            <select id="growthPeriod">
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="growthRateChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-calendar"></i> Seasonal Patterns</h3>
+                            <select id="seasonalYear">
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="seasonalPatternsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section - Comparison View -->
+            <div class="charts-section" id="comparisonView">
+                <div class="chart-row">
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-balance-scale"></i> Period Comparison</h3>
+                            <div class="comparison-controls">
+                                <div class="comparison-period">
+                                    <select id="comparePeriod1">
+                                        <option value="current_month">Current Month</option>
+                                        <option value="last_month">Last Month</option>
+                                        <option value="same_month_last_year">Same Month Last Year</option>
+                                    </select>
+                                    <span>vs</span>
+                                    <select id="comparePeriod2">
+                                        <option value="last_month">Last Month</option>
+                                        <option value="current_month">Current Month</option>
+                                        <option value="same_month_last_year">Same Month Last Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="periodComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-percentage"></i> Percentage Change</h3>
+                            <select id="percentageChangeCategory">
+                                <option value="all">All Categories</option>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transportation</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="percentageChangeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-tachometer-alt"></i> Budget vs Actual</h3>
+                            <select id="budgetVsActualPeriod">
+                                <option value="current">Current Month</option>
+                                <option value="last">Last Month</option>
+                                <option value="quarter">This Quarter</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="budgetVsActualChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-users"></i> Comparison with Average</h3>
+                            <select id="comparisonDemographic">
+                                <option value="age">Age Group</option>
+                                <option value="income">Income Level</option>
+                                <option value="location">Location</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="demographicComparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights & Recommendations -->
+            <div class="insights-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-lightbulb"></i> Spending Insights</h2>
+                    <button class="btn btn-outline" id="refreshInsights">
+                        <i class="fas fa-sync-alt"></i> Refresh Insights
+                    </button>
+                </div>
+                
+                <div class="insights-grid">
+                    <div class="insight-card warning">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="insight-title">
+                                <h3>High Spending Alert</h3>
+                                <span class="insight-category">Food & Dining</span>
+                            </div>
+                        </div>
+                        <div class="insight-content">
+                            <p>Your spending on Food & Dining is 35% higher than your monthly average. Consider reducing restaurant visits.</p>
+                            <div class="insight-stats">
+                                <span>Current: $450</span>
+                                <span>Average: $333</span>
+                            </div>
+                        </div>
+                        <div class="insight-actions">
+                            <button class="btn btn-outline btn-sm">Set Budget</button>
+                            <button class="btn btn-outline btn-sm">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="insight-card good">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="insight-title">
+                                <h3>Savings Opportunity</h3>
+                                <span class="insight-category">Transportation</span>
+                            </div>
+                        </div>
+                        <div class="insight-content">
+                            <p>Great job! Your transportation costs are 20% lower than last month. Keep up the good work!</p>
+                            <div class="insight-stats">
+                                <span>Current: $200</span>
+                                <span>Last Month: $250</span>
+                            </div>
+                        </div>
+                        <div class="insight-actions">
+                            <button class="btn btn-outline btn-sm">Track Progress</button>
+                        </div>
+                    </div>
+
+                    <div class="insight-card info">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="insight-title">
+                                <h3>Trend Analysis</h3>
+                                <span class="insight-category">Overall Spending</span>
+                            </div>
+                        </div>
+                        <div class="insight-content">
+                            <p>Your overall spending shows a decreasing trend over the last 3 months. Total savings: $150.</p>
+                            <div class="insight-stats">
+                                <span>Trend: Decreasing</span>
+                                <span>Savings: $150</span>
+                            </div>
+                        </div>
+                        <div class="insight-actions">
+                            <button class="btn btn-outline btn-sm">View Trends</button>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div class="insight-title">
+                                <h3>Budget Status</h3>
+                                <span class="insight-category">All Categories</span>
+                            </div>
+                        </div>
+                        <div class="insight-content">
+                            <p>You're on track with your budget! 65% of the month completed, 60% of budget used.</p>
+                            <div class="budget-progress">
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 60%"></div>
+                                </div>
+                                <span class="progress-text">60% used</span>
+                            </div>
+                        </div>
+                        <div class="insight-actions">
+                            <button class="btn btn-outline btn-sm">Adjust Budget</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Reports -->
+            <div class="reports-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-alt"></i> Detailed Reports</h2>
+                    <div class="report-actions">
+                        <button class="btn btn-outline" id="generateReport">
+                            <i class="fas fa-file-pdf"></i> Generate PDF
+                        </button>
+                        <button class="btn btn-outline" id="exportCSV">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="reports-tabs">
+                    <button class="report-tab active" data-report="category">Category Report</button>
+                    <button class="report-tab" data-report="monthly">Monthly Report</button>
+                    <button class="report-tab" data-report="payment">Payment Method Report</button>
+                    <button class="report-tab" data-report="trend">Trend Analysis</button>
+                </div>
+
+                <div class="reports-content">
+                    <div class="report-table active" id="categoryReport">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Percentage</th>
+                                    <th>Transactions</th>
+                                    <th>Avg. Transaction</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryReportBody">
+                                <!-- Category report data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-table" id="monthlyReport">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Total Amount</th>
+                                    <th>Transactions</th>
+                                    <th>Avg. Daily</th>
+                                    <th>Change</th>
+                                    <th>Top Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyReportBody">
+                                <!-- Monthly report data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Analytics Report</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <div class="export-option">
+                        <input type="radio" name="exportFormat" id="formatPDF" checked>
+                        <label for="formatPDF">
+                            <i class="fas fa-file-pdf"></i>
+                            <div>
+                                <h4>PDF Document</h4>
+                                <p>High-quality printable report with charts</p>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <input type="radio" name="exportFormat" id="formatCSV">
+                        <label for="formatCSV">
+                            <i class="fas fa-file-csv"></i>
+                            <div>
+                                <h4>CSV Spreadsheet</h4>
+                                <p>Raw data for further analysis in Excel</p>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <input type="radio" name="exportFormat" id="formatExcel">
+                        <label for="formatExcel">
+                            <i class="fas fa-file-excel"></i>
+                            <div>
+                                <h4>Excel Workbook</h4>
+                                <p>Formatted spreadsheet with charts</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="export-settings">
+                    <div class="form-group">
+                        <label for="exportPeriod">Time Period</label>
+                        <select id="exportPeriod">
+                            <option value="current">Current Period</option>
+                            <option value="custom">Custom Range</option>
+                            <option value="year">This Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="exportSections">Include Sections</label>
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="exportSections" value="summary" checked>
+                                Summary Metrics
+                            </label>
+                            <label>
+                                <input type="checkbox" name="exportSections" value="charts" checked>
+                                Charts & Graphs
+                            </label>
+                            <label>
+                                <input type="checkbox" name="exportSections" value="tables" checked>
+                                Detailed Tables
+                            </label>
+                            <label>
+                                <input type="checkbox" name="exportSections" value="insights" checked>
+                                Insights & Recommendations
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmExport">
+                    <i class="fas fa-download"></i> Export Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="analytics.js"></script>
+    <script src="common.js"></script>
+</body>
+</html>

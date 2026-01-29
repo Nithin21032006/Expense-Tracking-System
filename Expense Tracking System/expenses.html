@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Expenses</title>
+    <link rel="stylesheet" href="expenses.css">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/vanilla-calendar-pro@1/build/vanilla-calendar.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <span>ExpenseTracker</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="expenses.html" class="nav-link active">
+                    <i class="fas fa-receipt"></i> Expenses
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <i class="fas fa-tags"></i> Categories
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" 
+                         alt="User" class="user-avatar" id="userAvatar">
+                    <div class="dropdown">
+                        <span id="userName">User</span>
+                        <a href="#" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-left">
+                    <h1><i class="fas fa-receipt"></i> Expenses</h1>
+                    <p class="subtitle">Track and manage all your expenses</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" id="addExpenseBtn">
+                        <i class="fas fa-plus"></i> Add Expense
+                    </button>
+                    <button class="btn btn-outline" id="exportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-icon expense-total">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total This Month</h3>
+                        <p class="stat-amount" id="monthlyTotal">$0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon expense-count">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Expenses Count</h3>
+                        <p class="stat-amount" id="expensesCount">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon expense-avg">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Average Daily</h3>
+                        <p class="stat-amount" id="averageDaily">$0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon expense-largest">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Largest Expense</h3>
+                        <p class="stat-amount" id="largestExpense">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="filters-section">
+                <div class="filter-header">
+                    <h3><i class="fas fa-filter"></i> Filter Expenses</h3>
+                    <button class="btn btn-link" id="clearFilters">
+                        <i class="fas fa-times"></i> Clear All
+                    </button>
+                </div>
+                
+                <div class="filter-grid">
+                    <!-- Quick Filters -->
+                    <div class="filter-group">
+                        <label>Quick Filters</label>
+                        <div class="quick-filters">
+                            <button class="quick-filter active" data-days="7">Last 7 Days</button>
+                            <button class="quick-filter" data-days="30">Last 30 Days</button>
+                            <button class="quick-filter" data-days="90">Last 90 Days</button>
+                            <button class="quick-filter" data-month="current">This Month</button>
+                        </div>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="filter-group">
+                        <label><i class="fas fa-calendar"></i> Date Range</label>
+                        <div class="date-range">
+                            <input type="date" id="dateFrom" class="date-input">
+                            <span class="date-separator">to</span>
+                            <input type="date" id="dateTo" class="date-input">
+                        </div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="filter-group">
+                        <label><i class="fas fa-tags"></i> Category</label>
+                        <select id="categoryFilter" class="select-filter">
+                            <option value="">All Categories</option>
+                            <!-- Categories will be populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Payment Method Filter -->
+                    <div class="filter-group">
+                        <label><i class="fas fa-credit-card"></i> Payment Method</label>
+                        <select id="paymentFilter" class="select-filter">
+                            <option value="">All Payment Methods</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Credit/Debit Card</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="digital">Digital Wallet</option>
+                        </select>
+                    </div>
+
+                    <!-- Amount Range -->
+                    <div class="filter-group">
+                        <label><i class="fas fa-dollar-sign"></i> Amount Range</label>
+                        <div class="amount-range">
+                            <input type="number" id="amountMin" placeholder="Min" class="amount-input">
+                            <span class="range-separator">-</span>
+                            <input type="number" id="amountMax" placeholder="Max" class="amount-input">
+                        </div>
+                    </div>
+
+                    <!-- Search -->
+                    <div class="filter-group">
+                        <label><i class="fas fa-search"></i> Search</label>
+                        <div class="search-box">
+                            <input type="text" id="searchExpenses" placeholder="Search expenses...">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn btn-primary" id="applyFilters">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                    <button class="btn btn-outline" id="advancedToggle">
+                        <i class="fas fa-cog"></i> Advanced Filters
+                    </button>
+                </div>
+
+                <!-- Advanced Filters (Hidden by default) -->
+                <div class="advanced-filters" id="advancedFilters">
+                    <div class="advanced-grid">
+                        <div class="filter-group">
+                            <label><i class="fas fa-sort-amount-down"></i> Sort By</label>
+                            <select id="sortBy" class="select-filter">
+                                <option value="date_desc">Date (Newest First)</option>
+                                <option value="date_asc">Date (Oldest First)</option>
+                                <option value="amount_desc">Amount (High to Low)</option>
+                                <option value="amount_asc">Amount (Low to High)</option>
+                                <option value="name_asc">Name (A-Z)</option>
+                                <option value="name_desc">Name (Z-A)</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-list-ol"></i> Items Per Page</label>
+                            <select id="itemsPerPage" class="select-filter">
+                                <option value="10">10 items</option>
+                                <option value="25" selected>25 items</option>
+                                <option value="50">50 items</option>
+                                <option value="100">100 items</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-tag"></i> Tags</label>
+                            <div class="tags-input">
+                                <input type="text" id="tagInput" placeholder="Add tags...">
+                                <button type="button" class="btn btn-sm" id="addTag">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="tags-container" id="tagsContainer">
+                                <!-- Tags will be added here -->
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label><i class="fas fa-star"></i> Recurring Only</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="recurringOnly">
+                                <label for="recurringOnly" class="toggle-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expenses Table -->
+            <div class="expenses-table-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-list"></i> All Expenses</h3>
+                    <div class="table-actions">
+                        <button class="btn btn-outline" id="bulkEditBtn">
+                            <i class="fas fa-edit"></i> Bulk Edit
+                        </button>
+                        <button class="btn btn-outline" id="bulkDeleteBtn">
+                            <i class="fas fa-trash"></i> Delete Selected
+                        </button>
+                        <div class="table-summary">
+                            <span id="selectedCount">0 selected</span>
+                            <span class="divider">|</span>
+                            <span id="totalExpenses">Total: $0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="expenses-table">
+                        <thead>
+                            <tr>
+                                <th width="30">
+                                    <input type="checkbox" id="selectAll">
+                                </th>
+                                <th width="120">Date</th>
+                                <th>Description</th>
+                                <th width="150">Category</th>
+                                <th width="120">Amount</th>
+                                <th width="120">Payment Method</th>
+                                <th width="100">Status</th>
+                                <th width="120">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody">
+                            <!-- Expenses will be loaded here -->
+                            <tr id="loadingRow">
+                                <td colspan="8" class="text-center">
+                                    <div class="loading-content">
+                                        <div class="spinner-small"></div>
+                                        <span>Loading expenses...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- No Expenses State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <h3>No Expenses Found</h3>
+                    <p>You haven't added any expenses yet. Start tracking your spending!</p>
+                    <button class="btn btn-primary" id="addFirstExpense">
+                        <i class="fas fa-plus"></i> Add Your First Expense
+                    </button>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-section">
+                    <div class="pagination-info">
+                        Showing <span id="startItem">0</span>-<span id="endItem">0</span> of 
+                        <span id="totalItems">0</span> expenses
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" id="firstPage" disabled>
+                            <i class="fas fa-angle-double-left"></i>
+                        </button>
+                        <button class="pagination-btn" id="prevPage" disabled>
+                            <i class="fas fa-angle-left"></i>
+                        </button>
+                        <div class="page-numbers" id="pageNumbers">
+                            <!-- Page numbers will be added here -->
+                        </div>
+                        <button class="pagination-btn" id="nextPage" disabled>
+                            <i class="fas fa-angle-right"></i>
+                        </button>
+                        <button class="pagination-btn" id="lastPage" disabled>
+                            <i class="fas fa-angle-double-right"></i>
+                        </button>
+                    </div>
+                    <div class="pagination-jump">
+                        <span>Go to page:</span>
+                        <input type="number" id="jumpToPage" min="1" value="1">
+                        <button class="btn btn-sm" id="jumpBtn">Go</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Actions Panel -->
+            <div class="bulk-actions-panel" id="bulkActionsPanel">
+                <div class="bulk-content">
+                    <span id="bulkCount">0 items selected</span>
+                    <div class="bulk-buttons">
+                        <button class="btn btn-outline" id="bulkChangeCategory">
+                            <i class="fas fa-tags"></i> Change Category
+                        </button>
+                        <button class="btn btn-outline" id="bulkChangePayment">
+                            <i class="fas fa-credit-card"></i> Change Payment Method
+                        </button>
+                        <button class="btn btn-danger" id="confirmBulkDelete">
+                            <i class="fas fa-trash"></i> Delete Selected
+                        </button>
+                        <button class="btn btn-link" id="clearSelection">
+                            <i class="fas fa-times"></i> Clear Selection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Expense</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h4><i class="fas fa-info-circle"></i> Basic Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="description">Description *</label>
+                                <input type="text" id="description" 
+                                       placeholder="What did you spend on?" 
+                                       required>
+                                <small class="form-hint">e.g., Grocery shopping, Dinner with friends</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount *</label>
+                                <div class="amount-input-group">
+                                    <span class="currency-symbol">$</span>
+                                    <input type="number" id="amount" 
+                                           placeholder="0.00" 
+                                           min="0.01" step="0.01" 
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4><i class="fas fa-tags"></i> Categorization</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category">Category *</label>
+                                <div class="category-selector">
+                                    <select id="category" required>
+                                        <option value="">Select Category</option>
+                                        <!-- Categories will be populated -->
+                                    </select>
+                                    <button type="button" class="btn btn-link" id="addCategoryQuick">
+                                        <i class="fas fa-plus"></i> Add New
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="paymentMethod">Payment Method *</label>
+                                <select id="paymentMethod" required>
+                                    <option value="">Select Payment Method</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="digital">Digital Wallet</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4><i class="fas fa-calendar"></i> Date & Time</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date">Date *</label>
+                                <input type="date" id="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="time">Time (Optional)</label>
+                                <input type="time" id="time">
+                            </div>
+                            <div class="form-group">
+                                <label for="recurring">Recurring Expense</label>
+                                <div class="recurring-options">
+                                    <select id="recurring">
+                                        <option value="">Not Recurring</option>
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                    <div class="recurring-end" id="recurringEnd" style="display: none;">
+                                        <label>Ends After</label>
+                                        <input type="number" id="recurringCount" min="1" value="12">
+                                        <span>occurrences</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4><i class="fas fa-sticky-note"></i> Additional Details</h4>
+                        <div class="form-group">
+                            <label for="notes">Notes (Optional)</label>
+                            <textarea id="notes" rows="3" 
+                                      placeholder="Any additional details about this expense..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="tags">Tags (Optional)</label>
+                            <div class="tags-input-container">
+                                <input type="text" id="tagInputModal" 
+                                       placeholder="Press Enter to add tags...">
+                                <div class="tags-list" id="modalTagsList">
+                                    <!-- Tags will be added here -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="attachment">Attachment (Optional)</label>
+                            <div class="file-upload">
+                                <input type="file" id="attachment" 
+                                       accept="image/*,.pdf,.doc,.docx">
+                                <label for="attachment" class="upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Upload receipt or document</span>
+                                </label>
+                                <div class="file-preview" id="filePreview"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="saveExpenseBtn">
+                        Save Expense
+                    </button>
+                </div>
+                <input type="hidden" id="expenseId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Add Modal -->
+    <div class="modal" id="quickAddModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Quick Add Expense</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="quickExpenseForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="quickDescription" 
+                               placeholder="What was it for?">
+                    </div>
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="quickAmount" 
+                               placeholder="0.00" min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="quickCategory">
+                            <option value="food">Food & Dining</option>
+                            <option value="transport">Transportation</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="entertainment">Entertainment</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Add Expense
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Edit Modal -->
+    <div class="modal" id="bulkEditModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bulk Edit Expenses</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="bulkEditForm">
+                <div class="modal-body">
+                    <p>Apply changes to <span id="bulkEditCount">0</span> selected expenses:</p>
+                    
+                    <div class="form-group">
+                        <label for="bulkEditCategory">Change Category</label>
+                        <select id="bulkEditCategory">
+                            <option value="">-- Keep Current --</option>
+                            <!-- Categories will be populated -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bulkEditPayment">Change Payment Method</label>
+                        <select id="bulkEditPayment">
+                            <option value="">-- Keep Current --</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Credit/Debit Card</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="digital">Digital Wallet</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bulkEditTags">Add Tags</label>
+                        <input type="text" id="bulkEditTags" 
+                               placeholder="Separate tags with commas">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Apply Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" id="fab">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <script src="expenses.js"></script>
+    <script src="common.js"></script>
+</body>
+</html>

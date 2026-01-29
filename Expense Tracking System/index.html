@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Manage Your Finances</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <span>ExpenseTracker</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="dashboard.html" class="nav-link active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="expenses.html" class="nav-link active"><i class="fas fa-receipt"></i> Expenses</a>
+                <a href="analytics.html" class="nav-link active"><i class="fas fa-chart-bar"></i> Analytics</a>
+                <a href="categories.html" class="nav-link active"><i class="fas fa-tags"></i> Categories</a>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" alt="User" class="user-avatar" id="userAvatar">
+                    <div class="dropdown">
+                        <span id="userName">User</span>
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Auth Section (Login/Register) -->
+    <section class="auth-section active" id="authSection">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Login</button>
+                    <button class="auth-tab" data-tab="register">Register</button>
+                </div>
+                
+                <form id="loginForm" class="auth-form active">
+                    <h2>Welcome Back</h2>
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+
+                <form id="registerForm" class="auth-form">
+                    <h2>Create Account</h2>
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Create a password (min. 6 chars)" required>
+                        <button type="button" class="toggle-password" data-target="registerPassword">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content (Dashboard) -->
+    <main class="main-content" id="mainContent">
+        <!-- Dashboard Section -->
+        <section class="dashboard-section active" id="dashboard">
+            <div class="container">
+                <div class="header">
+                    <h1><i class="fas fa-home"></i> Dashboard</h1>
+                    <div class="date-filter">
+                        <select id="timeRange">
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="year">This Year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card total-expense">
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Expense</h3>
+                            <p class="stat-amount" id="totalExpense">$0.00</p>
+                            <span class="stat-change" id="expenseChange">0% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card average-daily">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Average Daily</h3>
+                            <p class="stat-amount" id="averageDaily">$0.00</p>
+                            <span class="stat-change">Per day</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card top-category">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Top Category</h3>
+                            <p class="stat-amount" id="topCategory">None</p>
+                            <span class="stat-change" id="topCategoryAmount">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card recent-count">
+                        <div class="stat-icon">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Recent Expenses</h3>
+                            <p class="stat-amount" id="recentCount">0</p>
+                            <span class="stat-change">Last 7 days</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Spending by Category</h3>
+                            <select id="categoryChartRange">
+                                <option value="month">This Month</option>
+                                <option value="year">This Year</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Monthly Trend</h3>
+                            <select id="trendChartRange">
+                                <option value="6">Last 6 Months</option>
+                                <option value="12" selected>Last 12 Months</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-expenses">
+                    <div class="section-header">
+                        <h3>Recent Expenses</h3>
+                        <a href="#expenses" class="btn btn-outline">
+                            <i class="fas fa-plus"></i> Add Expense
+                        </a>
+                    </div>
+                    <div class="table-container">
+                        <table class="expenses-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Payment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentExpensesTable">
+                                <!-- Filled by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Expenses Management Section -->
+        <section class="expenses-section" id="expenses">
+            <div class="container">
+                <div class="header">
+                    <h1><i class="fas fa-receipt"></i> Expenses</h1>
+                    <button class="btn btn-primary" id="addExpenseBtn">
+                        <i class="fas fa-plus"></i> Add Expense
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <input type="text" id="searchExpenses" placeholder="Search expenses...">
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="filterPayment">
+                            <option value="">All Payment Methods</option>
+                        </select>
+                        <input type="date" id="filterDateFrom">
+                        <input type="date" id="filterDateTo">
+                        <button class="btn btn-outline" id="applyFilters">
+                            <i class="fas fa-filter"></i> Apply
+                        </button>
+                        <button class="btn btn-outline" id="clearFilters">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="expenses-list">
+                    <div class="table-container">
+                        <table class="expenses-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Payment Method</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTable">
+                                <!-- Filled by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="expensesPagination">
+                        <!-- Pagination controls -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section class="analytics-section" id="analytics">
+            <div class="container">
+                <div class="header">
+                    <h1><i class="fas fa-chart-bar"></i> Analytics</h1>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Spending Overview</h3>
+                        <div class="chart-container">
+                            <canvas id="overviewChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3>Payment Methods</h3>
+                        <div class="chart-container">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card full-width">
+                        <h3>Monthly Comparison</h3>
+                        <div class="chart-container">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="categories-section" id="categories">
+            <div class="container">
+                <div class="header">
+                    <h1><i class="fas fa-tags"></i> Categories</h1>
+                    <button class="btn btn-primary" id="addCategoryBtn">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add/Edit Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Expense</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expenseDescription">Description *</label>
+                            <input type="text" id="expenseDescription" placeholder="Lunch at restaurant" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseAmount">Amount *</label>
+                            <input type="number" id="expenseAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expenseCategory">Category *</label>
+                            <select id="expenseCategory" required>
+                                <!-- Filled by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expensePayment">Payment Method *</label>
+                            <select id="expensePayment" required>
+                                <!-- Filled by JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseDate">Date *</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseNotes">Notes (Optional)</label>
+                        <textarea id="expenseNotes" rows="3" placeholder="Additional notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Expense</button>
+                </div>
+                <input type="hidden" id="expenseId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Add Category</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="categoryName">Category Name *</label>
+                        <input type="text" id="categoryName" placeholder="e.g., Food, Transportation" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryColor">Color *</label>
+                        <div class="color-picker" id="colorPicker">
+                            <div class="color-option" style="background-color: #4f46e5;" data-color="#4f46e5"></div>
+                            <div class="color-option" style="background-color: #10b981;" data-color="#10b981"></div>
+                            <div class="color-option" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                            <div class="color-option" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                            <div class="color-option" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                            <div class="color-option" style="background-color: #06b6d4;" data-color="#06b6d4"></div>
+                            <div class="color-option" style="background-color: #ec4899;" data-color="#ec4899"></div>
+                            <div class="color-option" style="background-color: #84cc16;" data-color="#84cc16"></div>
+                        </div>
+                        <input type="hidden" id="categoryColor" value="#4f46e5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryIcon">Icon (Optional)</label>
+                        <select id="categoryIcon">
+                            <option value="">Select Icon</option>
+                            <option value="fa-utensils">Food</option>
+                            <option value="fa-car">Transportation</option>
+                            <option value="fa-home">Housing</option>
+                            <option value="fa-shopping-cart">Shopping</option>
+                            <option value="fa-heart">Health</option>
+                            <option value="fa-graduation-cap">Education</option>
+                            <option value="fa-tv">Entertainment</option>
+                            <option value="fa-gift">Gifts</option>
+                            <option value="fa-plane">Travel</option>
+                            <option value="fa-ellipsis-h">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+                <input type="hidden" id="categoryId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+    <script src="expenses.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="charts.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <span>ExpenseTracker</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="expenses.html" class="nav-link">
+                    <i class="fas fa-receipt"></i> Expenses
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <i class="fas fa-tags"></i> Categories
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" 
+                         alt="User" class="user-avatar" id="userAvatar">
+                    <div class="dropdown">
+                        <span id="userName">User</span>
+                        <a href="#" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h1>Welcome back, <span id="userGreeting">User</span>! 👋</h1>
+                    <p>Here's your spending overview for <span id="currentPeriod">this month</span></p>
+                </div>
+                <div class="welcome-actions">
+                    <button class="btn btn-primary" id="quickAddBtn">
+                        <i class="fas fa-plus"></i> Quick Add
+                    </button>
+                    <button class="btn btn-outline" id="viewReportsBtn">
+                        <i class="fas fa-chart-bar"></i> View Reports
+                    </button>
+                </div>
+            </div>
+
+            <!-- Date Range Selector -->
+            <div class="date-selector">
+                <div class="date-buttons">
+                    <button class="date-btn active" data-period="today">Today</button>
+                    <button class="date-btn" data-period="week">This Week</button>
+                    <button class="date-btn" data-period="month">This Month</button>
+                    <button class="date-btn" data-period="quarter">This Quarter</button>
+                    <button class="date-btn" data-period="year">This Year</button>
+                    <button class="date-btn" data-period="custom">
+                        <i class="fas fa-calendar-alt"></i> Custom Range
+                    </button>
+                </div>
+                <div class="custom-range" id="customRange" style="display: none;">
+                    <input type="date" id="dateFrom" value="2024-01-01">
+                    <span>to</span>
+                    <input type="date" id="dateTo" value="2024-12-31">
+                    <button class="btn btn-sm btn-primary" id="applyCustomRange">
+                        Apply
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card total-expenses">
+                    <div class="card-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Expenses</h3>
+                        <p class="card-amount" id="totalExpenses">$0.00</p>
+                        <div class="card-change" id="totalChange">
+                            <span class="change-indicator up">+12.5%</span>
+                            <span>vs last period</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card average-daily">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Average Daily</h3>
+                        <p class="card-amount" id="averageDaily">$0.00</p>
+                        <div class="card-change">
+                            <span class="change-indicator down">-5.2%</span>
+                            <span>per day</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card transactions">
+                    <div class="card-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Transactions</h3>
+                        <p class="card-amount" id="transactionCount">0</p>
+                        <div class="card-change">
+                            <span class="change-indicator up">+8</span>
+                            <span>this period</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card budget-status">
+                    <div class="card-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Budget Status</h3>
+                        <p class="card-amount" id="budgetUsed">0%</p>
+                        <div class="budget-bar">
+                            <div class="budget-progress" id="budgetProgress" style="width: 65%"></div>
+                        </div>
+                        <span class="budget-text" id="budgetText">$0 / $0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Charts -->
+            <div class="charts-grid">
+                <!-- Spending Overview Chart -->
+                <div class="chart-card main-chart">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Spending Overview</h3>
+                        <div class="chart-controls">
+                            <select id="overviewChartType">
+                                <option value="line">Line Chart</option>
+                                <option value="bar">Bar Chart</option>
+                                <option value="area">Area Chart</option>
+                            </select>
+                            <select id="overviewTimeframe">
+                                <option value="7d">Last 7 Days</option>
+                                <option value="30d" selected>Last 30 Days</option>
+                                <option value="90d">Last 90 Days</option>
+                                <option value="1y">Last Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="spendingChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Category Distribution -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Category Distribution</h3>
+                        <div class="chart-controls">
+                            <select id="categoryTimeframe">
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="bottom-grid">
+                <!-- Recent Transactions -->
+                <div class="card recent-transactions">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Transactions</h3>
+                        <a href="expenses.html" class="btn-link">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="transactions-list" id="recentTransactions">
+                            <!-- Transactions will be loaded here -->
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <h4>Dinner at Restaurant</h4>
+                                    <p class="transaction-category">Food & Dining</p>
+                                </div>
+                                <div class="transaction-amount">
+                                    <span class="amount">$45.50</span>
+                                    <span class="time">Today, 7:30 PM</span>
+                                </div>
+                            </div>
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-gas-pump"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <h4>Gas Station</h4>
+                                    <p class="transaction-category">Transportation</p>
+                                </div>
+                                <div class="transaction-amount">
+                                    <span class="amount">$32.00</span>
+                                    <span class="time">Yesterday, 5:15 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Categories -->
+                <div class="card top-categories">
+                    <div class="card-header">
+                        <h3><i class="fas fa-trophy"></i> Top Categories</h3>
+                        <select id="topCategoriesTimeframe">
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div class="categories-list" id="topCategoriesList">
+                            <!-- Categories will be loaded here -->
+                            <div class="category-item">
+                                <div class="category-info">
+                                    <div class="category-color" style="background-color: #ef4444;"></div>
+                                    <div>
+                                        <h4>Food & Dining</h4>
+                                        <p class="category-percentage">25% of total</p>
+                                    </div>
+                                </div>
+                                <div class="category-amount">$450.00</div>
+                            </div>
+                            <div class="category-item">
+                                <div class="category-info">
+                                    <div class="category-color" style="background-color: #3b82f6;"></div>
+                                    <div>
+                                        <h4>Transportation</h4>
+                                        <p class="category-percentage">18% of total</p>
+                                    </div>
+                                </div>
+                                <div class="category-amount">$324.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Overview -->
+                <div class="card budget-overview">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Budget Overview</h3>
+                        <a href="budgets.html" class="btn-link">Manage</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="budget-list" id="budgetList">
+                            <!-- Budgets will be loaded here -->
+                            <div class="budget-item">
+                                <div class="budget-info">
+                                    <h4>Food & Dining</h4>
+                                    <p>$450 / $600</p>
+                                </div>
+                                <div class="budget-progress-bar">
+                                    <div class="progress" style="width: 75%"></div>
+                                </div>
+                                <div class="budget-status">
+                                    <span class="status-good">Good</span>
+                                </div>
+                            </div>
+                            <div class="budget-item warning">
+                                <div class="budget-info">
+                                    <h4>Shopping</h4>
+                                    <p>$380 / $400</p>
+                                </div>
+                                <div class="budget-progress-bar">
+                                    <div class="progress" style="width: 95%"></div>
+                                </div>
+                                <div class="budget-status">
+                                    <span class="status-warning">Warning</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights & Tips -->
+            <div class="insights-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-lightbulb"></i> Insights & Tips</h2>
+                </div>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3>Spending Trend</h3>
+                            <p>Your spending is 15% higher this month compared to last month.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm">View Details</button>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3>Savings Opportunity</h3>
+                            <p>You could save $120/month by reducing dining out expenses.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm">Learn How</button>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3>Upcoming Bills</h3>
+                            <p>3 bills due in the next 7 days. Total: $350.00</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm">View Bills</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Quick Add Modal -->
+    <div class="modal" id="quickAddModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Quick Add Expense</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="quickAddForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="quickAmount">Amount</label>
+                        <input type="number" id="quickAmount" placeholder="0.00" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="quickCategory">Category</label>
+                        <select id="quickCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="food">Food & Dining</option>
+                            <option value="transport">Transportation</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="bills">Bills & Utilities</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quickDescription">Description (Optional)</label>
+                        <input type="text" id="quickDescription" placeholder="What was this for?">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="dashboard.js"></script>
+    <script src="common.js"></script>
+</body>
+</html>

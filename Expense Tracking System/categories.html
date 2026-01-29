@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Categories</title>
+    <link rel="stylesheet" href="categories.css">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <span>ExpenseTracker</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="expenses.html" class="nav-link">
+                    <i class="fas fa-receipt"></i> Expenses
+                </a>
+                <a href="categories.html" class="nav-link active">
+                    <i class="fas fa-tags"></i> Categories
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="profile.html" class="nav-link">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" 
+                         alt="User" class="user-avatar" id="userAvatar">
+                    <div class="dropdown">
+                        <span id="userName">User</span>
+                        <a href="#" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-left">
+                    <h1><i class="fas fa-tags"></i> Categories</h1>
+                    <p class="subtitle">Organize your expenses with categories</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" id="addCategoryBtn">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                    <button class="btn btn-outline" id="manageIconsBtn">
+                        <i class="fas fa-icons"></i> Manage Icons
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories Overview -->
+            <div class="categories-overview">
+                <div class="overview-card">
+                    <div class="overview-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="overview-content">
+                        <h3 id="totalCategories">0</h3>
+                        <p>Total Categories</p>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="overview-content">
+                        <h3 id="usedCategories">0</h3>
+                        <p>Categories in Use</p>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="overview-content">
+                        <h3 id="topCategoryName">-</h3>
+                        <p>Most Used Category</p>
+                    </div>
+                </div>
+                <div class="overview-card">
+                    <div class="overview-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="overview-content">
+                        <h3 id="recentCategory">0</h3>
+                        <p>Recently Added</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Tabs -->
+            <div class="categories-tabs">
+                <button class="category-tab active" data-tab="all">
+                    <i class="fas fa-th"></i> All Categories
+                </button>
+                <button class="category-tab" data-tab="custom">
+                    <i class="fas fa-user-edit"></i> Custom
+                </button>
+                <button class="category-tab" data-tab="system">
+                    <i class="fas fa-cog"></i> System
+                </button>
+                <button class="category-tab" data-tab="archived">
+                    <i class="fas fa-archive"></i> Archived
+                </button>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="categories-filter">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchCategories" 
+                           placeholder="Search categories...">
+                </div>
+                <div class="filter-options">
+                    <select id="sortCategories">
+                        <option value="name_asc">Name (A-Z)</option>
+                        <option value="name_desc">Name (Z-A)</option>
+                        <option value="expenses_desc">Most Used</option>
+                        <option value="expenses_asc">Least Used</option>
+                        <option value="date_desc">Recently Added</option>
+                        <option value="date_asc">Oldest First</option>
+                    </select>
+                    <button class="btn btn-outline" id="toggleView">
+                        <i class="fas fa-th-large" id="viewIcon"></i>
+                        <span id="viewText">Grid View</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories Grid View -->
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Default Categories -->
+                <div class="category-card system" data-category-id="food">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #ef4444;">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('food')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('food')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Food & Dining</h3>
+                        <p class="category-desc">Restaurants, groceries, snacks</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="foodCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="foodTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Essential</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card system" data-category-id="transport">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #3b82f6;">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('transport')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('transport')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Transportation</h3>
+                        <p class="category-desc">Fuel, public transport, taxis</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="transportCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="transportTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Essential</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card system" data-category-id="shopping">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #8b5cf6;">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('shopping')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('shopping')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Shopping</h3>
+                        <p class="category-desc">Clothes, electronics, household</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="shoppingCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="shoppingTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Discretionary</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card system" data-category-id="entertainment">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #ec4899;">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('entertainment')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('entertainment')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Entertainment</h3>
+                        <p class="category-desc">Movies, concerts, games</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="entertainmentCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="entertainmentTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Leisure</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card system" data-category-id="bills">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #10b981;">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('bills')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('bills')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Bills & Utilities</h3>
+                        <p class="category-desc">Electricity, water, internet</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="billsCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="billsTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Essential</span>
+                            <span class="tag">Recurring</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-card system" data-category-id="health">
+                    <div class="category-header">
+                        <div class="category-icon" style="background-color: #06b6d4;">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="category-actions">
+                            <button class="btn-icon" onclick="editCategory('health')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" onclick="viewCategoryDetails('health')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-body">
+                        <h3 class="category-name">Health & Fitness</h3>
+                        <p class="category-desc">Medical, gym, supplements</p>
+                        <div class="category-stats">
+                            <span class="stat">
+                                <i class="fas fa-receipt"></i>
+                                <span id="healthCount">0</span> expenses
+                            </span>
+                            <span class="stat">
+                                <i class="fas fa-dollar-sign"></i>
+                                $<span id="healthTotal">0</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                        <span class="category-type">System</span>
+                        <div class="category-tags">
+                            <span class="tag">Essential</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Category Card -->
+                <div class="category-card add-new" id="addNewCategoryCard">
+                    <div class="add-new-content">
+                        <i class="fas fa-plus"></i>
+                        <h3>Add New Category</h3>
+                        <p>Create custom category</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories List View (Hidden by default) -->
+            <div class="categories-list" id="categoriesList" style="display: none;">
+                <table class="categories-table">
+                    <thead>
+                        <tr>
+                            <th width="50">
+                                <input type="checkbox" id="selectAllCategories">
+                            </th>
+                            <th>Category</th>
+                            <th width="150">Type</th>
+                            <th width="120">Expenses</th>
+                            <th width="120">Total Amount</th>
+                            <th width="120">Last Used</th>
+                            <th width="150">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <!-- Categories will be loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyCategories" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <h3>No Categories Found</h3>
+                <p>You haven't created any custom categories yet.</p>
+                <button class="btn btn-primary" id="createFirstCategory">
+                    <i class="fas fa-plus"></i> Create Your First Category
+                </button>
+            </div>
+
+            <!-- Bulk Actions Panel -->
+            <div class="bulk-actions-panel" id="categoryBulkPanel">
+                <div class="bulk-content">
+                    <span id="bulkCategoryCount">0 categories selected</span>
+                    <div class="bulk-buttons">
+                        <button class="btn btn-outline" id="bulkArchiveCategories">
+                            <i class="fas fa-archive"></i> Archive
+                        </button>
+                        <button class="btn btn-outline" id="bulkChangeColor">
+                            <i class="fas fa-palette"></i> Change Color
+                        </button>
+                        <button class="btn btn-danger" id="bulkDeleteCategories">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                        <button class="btn btn-link" id="clearCategorySelection">
+                            <i class="fas fa-times"></i> Clear Selection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Add New Category</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h4><i class="fas fa-info-circle"></i> Basic Information</h4>
+                        <div class="form-group">
+                            <label for="categoryName">Category Name *</label>
+                            <input type="text" id="categoryName" 
+                                   placeholder="e.g., Groceries, Travel" 
+                                   required>
+                            <small class="form-hint">Choose a descriptive name for your category</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryDescription">Description (Optional)</label>
+                            <textarea id="categoryDescription" rows="2"
+                                      placeholder="Describe what this category includes..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4><i class="fas fa-palette"></i> Appearance</h4>
+                        
+                        <div class="form-group">
+                            <label>Color *</label>
+                            <div class="color-picker">
+                                <div class="color-option" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                                <div class="color-option" style="background-color: #f97316;" data-color="#f97316"></div>
+                                <div class="color-option" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                                <div class="color-option" style="background-color: #10b981;" data-color="#10b981"></div>
+                                <div class="color-option" style="background-color: #06b6d4;" data-color="#06b6d4"></div>
+                                <div class="color-option" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                                <div class="color-option" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                                <div class="color-option" style="background-color: #ec4899;" data-color="#ec4899"></div>
+                                <div class="color-option" style="background-color: #84cc16;" data-color="#84cc16"></div>
+                                <div class="color-option" style="background-color: #14b8a6;" data-color="#14b8a6"></div>
+                                <div class="color-option" style="background-color: #64748b;" data-color="#64748b"></div>
+                                <div class="color-option" style="background-color: #0ea5e9;" data-color="#0ea5e9"></div>
+                            </div>
+                            <input type="hidden" id="categoryColor" value="#3b82f6" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryIcon">Icon *</label>
+                            <div class="icon-picker">
+                                <div class="icon-grid">
+                                    <div class="icon-option" data-icon="fa-utensils">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-car">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-shopping-cart">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-film">
+                                        <i class="fas fa-film"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-home">
+                                        <i class="fas fa-home"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-heartbeat">
+                                        <i class="fas fa-heartbeat"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-graduation-cap">
+                                        <i class="fas fa-graduation-cap"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-plane">
+                                        <i class="fas fa-plane"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-gift">
+                                        <i class="fas fa-gift"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-coffee">
+                                        <i class="fas fa-coffee"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-tv">
+                                        <i class="fas fa-tv"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-dumbbell">
+                                        <i class="fas fa-dumbbell"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-book">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-mobile-alt">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-wifi">
+                                        <i class="fas fa-wifi"></i>
+                                    </div>
+                                    <div class="icon-option" data-icon="fa-ellipsis-h">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="categoryIcon" value="fa-utensils" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4><i class="fas fa-cog"></i> Settings</h4>
+                        
+                        <div class="form-group">
+                            <label for="categoryType">Category Type</label>
+                            <select id="categoryType">
+                                <option value="custom">Custom</option>
+                                <option value="essential">Essential</option>
+                                <option value="discretionary">Discretionary</option>
+                                <option value="income">Income</option>
+                                <option value="investment">Investment</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryBudget">Monthly Budget (Optional)</label>
+                            <div class="budget-input">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="categoryBudget" 
+                                       placeholder="0.00" min="0" step="0.01">
+                            </div>
+                            <small class="form-hint">Set a monthly spending limit for this category</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryTags">Tags (Optional)</label>
+                            <input type="text" id="categoryTags" 
+                                   placeholder="Add tags separated by commas">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline modal-close">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="saveCategoryBtn">
+                        Save Category
+                    </button>
+                </div>
+                <input type="hidden" id="categoryId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Details Modal -->
+    <div class="modal" id="categoryDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="category-modal-header">
+                    <div class="category-header-icon" id="detailsCategoryIcon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div>
+                        <h3 id="detailsCategoryName">Category Name</h3>
+                        <p id="detailsCategoryDesc">Category description</p>
+                    </div>
+                </div>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="category-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Total Expenses:</span>
+                        <span class="detail-value" id="detailsExpenseCount">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Amount:</span>
+                        <span class="detail-value" id="detailsTotalAmount">$0.00</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Average per Expense:</span>
+                        <span class="detail-value" id="detailsAverage">$0.00</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Used:</span>
+                        <span class="detail-value" id="detailsLastUsed">Never</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Monthly Budget:</span>
+                        <span class="detail-value" id="detailsBudget">No budget set</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Category Type:</span>
+                        <span class="detail-value" id="detailsType">Custom</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Created:</span>
+                        <span class="detail-value" id="detailsCreated">-</span>
+                    </div>
+                </div>
+                
+                <div class="category-chart">
+                    <h4>Monthly Spending</h4>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="editCurrentCategory()">
+                    <i class="fas fa-edit"></i> Edit Category
+                </button>
+                <button class="btn btn-outline" onclick="viewCategoryExpenses()">
+                    <i class="fas fa-receipt"></i> View Expenses
+                </button>
+                <button class="btn btn-danger" id="deleteCategoryBtn">
+                    <i class="fas fa-trash"></i> Delete Category
+                </button>
+            </div>
+            <input type="hidden" id="currentCategoryId">
+        </div>
+    </div>
+
+    <!-- Bulk Color Change Modal -->
+    <div class="modal" id="bulkColorModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Change Color for <span id="bulkColorCount">0</span> Categories</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="color-picker">
+                    <div class="color-option" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                    <div class="color-option" style="background-color: #f97316;" data-color="#f97316"></div>
+                    <div class="color-option" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                    <div class="color-option" style="background-color: #10b981;" data-color="#10b981"></div>
+                    <div class="color-option" style="background-color: #06b6d4;" data-color="#06b6d4"></div>
+                    <div class="color-option" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                    <div class="color-option" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                    <div class="color-option" style="background-color: #ec4899;" data-color="#ec4899"></div>
+                    <div class="color-option" style="background-color: #84cc16;" data-color="#84cc16"></div>
+                    <div class="color-option" style="background-color: #14b8a6;" data-color="#14b8a6"></div>
+                </div>
+                <input type="hidden" id="bulkSelectedColor" value="#3b82f6">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline modal-close">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="applyBulkColor">
+                    Apply Color
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script src="categories.js"></script>
+    <script src="common.js"></script>
+</body>
+</html>
